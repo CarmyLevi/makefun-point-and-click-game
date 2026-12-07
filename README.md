@@ -1,3 +1,9 @@
+[![make.fun](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
+[![Rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/CarmyLevi/makefun-point-and-click-game/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
+[![Reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/CarmyLevi/makefun-point-and-click-game/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
+
+Built for the [best-point-and-click-game-20261206-2000 bounty on make.fun](https://make.fun/bounty/best-point-and-click-game-20261206-2000).
+
 # Keeper's Lantern — The Last Night at Gullrock
 
 An original point-and-click adventure that plays offline in a desktop browser
