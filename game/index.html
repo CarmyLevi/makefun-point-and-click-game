@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeper's Lantern — The Last Night at Gullrock</title>
+<style>
+  :root {
+    --ink: #f3e9d2;
+    --ink-dim: #c9b992;
+    --panel: rgba(16, 22, 34, 0.92);
+    --panel-line: #6b5a37;
+    --accent: #ffb84d;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #060a12; }
+  body { font-family: Georgia, 'Times New Roman', serif; color: var(--ink); }
+  #stage { position: fixed; inset: 0; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+  #hotlabel {
+    position: absolute; pointer-events: none; z-index: 6;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 6px;
+    padding: 4px 10px; font-size: 15px; letter-spacing: .02em; color: var(--ink);
+    transform: translate(-50%, -160%); white-space: nowrap; display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  }
+  #hotlabel b { color: var(--accent); font-weight: 600; }
+  #topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    padding: 10px 14px; pointer-events: none;
+  }
+  #title {
+    font-size: 19px; letter-spacing: .06em; text-shadow: 0 2px 8px #000;
+  }
+  #title small { display: block; font-size: 12px; color: var(--ink-dim); letter-spacing: .12em; }
+  #goal {
+    max-width: 44%; text-align: right; font-size: 14px; font-style: italic;
+    color: var(--ink); text-shadow: 0 2px 8px #000; line-height: 1.35;
+  }
+  #dialog {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 118px; width: min(880px, 92vw); z-index: 7; display: none;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px;
+    padding: 12px 16px 10px; box-shadow: 0 10px 30px rgba(0,0,0,.55);
+  }
+  #dialog .who { color: var(--accent); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 4px; }
+  #dialog .line { font-size: 18px; line-height: 1.45; min-height: 26px; }
+  #dialog .choices { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  #dialog .choices button, #dialog .next {
+    font-family: inherit; font-size: 15px; color: var(--ink); cursor: pointer;
+    background: rgba(255,184,77,.10); border: 1px solid var(--panel-line);
+    border-radius: 999px; padding: 6px 14px;
+  }
+  #dialog .choices button:hover, #dialog .next:hover { background: rgba(255,184,77,.28); }
+  #dialog .next { float: right; margin-top: 6px; }
+  #inventory {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px 12px;
+    background: linear-gradient(transparent, rgba(4,7,13,.92) 30%);
+  }
+  #inventory .inv-label { font-size: 12px; letter-spacing: .18em; color: var(--ink-dim); text-transform: uppercase; }
+  #inv-items { display: flex; gap: 8px; flex: 1; min-height: 64px; }
+  .inv-item {
+    width: 64px; height: 64px; border-radius: 10px; cursor: pointer;
+    background: rgba(20,28,44,.9); border: 1px solid var(--panel-line);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    font-size: 10px; color: var(--ink); text-align: center; padding: 4px;
+  }
+  .inv-item svg { width: 34px; height: 34px; }
+  .inv-item.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,184,77,.45), 0 0 18px rgba(255,184,77,.35); }
+  .inv-empty { color: var(--ink-dim); font-style: italic; font-size: 14px; align-self: center; }
+  #verbbar { display: flex; gap: 8px; }
+  #verbbar button {
+    font-family: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+    background: rgba(20,28,44,.9); border: 1px solid var(--panel-line);
+    border-radius: 999px; padding: 8px 16px;
+  }
+  #verbbar button.active { background: rgba(255,184,77,.30); border-color: var(--accent); }
+  #toast {
+    position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 8;
+    background: var(--panel); border: 1px solid var(--accent); border-radius: 8px;
+    padding: 8px 18px; font-size: 16px; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.5);
+  }
+  #endscreen {
+    position: absolute; inset: 0; z-index: 9; display: none;
+    background: radial-gradient(ellipse at 50% 38%, rgba(255,184,77,.16), rgba(3,5,10,.88) 70%);
+    align-items: center; justify-content: center; text-align: center; padding: 24px;
+  }
+  #endscreen .card { max-width: 640px; }
+  #endscreen h1 { font-size: 34px; margin: 0 0 10px; letter-spacing: .04em; }
+  #endscreen p { font-size: 18px; line-height: 1.55; color: var(--ink); }
+  #endscreen button {
+    font-family: inherit; font-size: 16px; margin-top: 14px; cursor: pointer;
+    color: #1a1206; background: var(--accent); border: 0; border-radius: 999px; padding: 10px 26px;
+  }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="scene" width="1280" height="720" aria-label="Keeper's Lantern: a point and click adventure. Click the ground to walk, click objects and people to use them."></canvas>
+  <div id="topbar">
+    <div id="title">KEEPER'S LANTERN<small>THE LAST NIGHT AT GULLROCK</small></div>
+    <div id="goal">The lamp is out and a storm is coming. Relight Gullrock before the ship reaches the rocks.</div>
+  </div>
+  <div id="toast"></div>
+  <div id="dialog" role="dialog" aria-live="polite">
+    <div class="who" id="dlg-who"></div>
+    <div class="line" id="dlg-line"></div>
+    <div class="choices" id="dlg-choices"></div>
+    <button class="next" id="dlg-next">Continue ▸</button>
+  </div>
+  <div id="hotlabel"></div>
+  <div id="inventory">
+    <span class="inv-label">Satchel</span>
+    <div id="inv-items"></div>
+    <div id="verbbar">
+      <button id="verb-look" title="Examine things (or right-click)">Look</button>
+      <button id="verb-talk" title="Talk to people">Talk</button>
+      <button id="verb-use" class="active" title="Walk, take and use">Use</button>
+    </div>
+  </div>
+  <div id="endscreen">
+    <div class="card">
+      <h1>The light holds.</h1>
+      <p id="end-text"></p>
+      <button id="end-restart">Play again</button>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
